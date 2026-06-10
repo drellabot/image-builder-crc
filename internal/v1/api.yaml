@@ -647,6 +647,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPErrorList'
+  /containers/validate:
+    get:
+      summary: validate whether a container reference is publicly reachable
+      operationId: validateContainer
+      tags:
+        - container
+      parameters:
+        - in: query
+          name: source
+          required: true
+          schema:
+            type: string
+          description: container image reference to validate (e.g. quay.io/org/image:latest)
+      responses:
+        '200':
+          description: validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContainerValidationResponse'
   /oscap/{distribution}/profiles:
     parameters:
       - in: path
@@ -1814,6 +1834,21 @@ components:
           type: boolean
           description: Control TLS verifification
           example: true
+    ContainerValidationResponse:
+      type: object
+      required:
+        - source
+        - reachable
+      properties:
+        source:
+          type: string
+          description: the container reference that was validated
+        reachable:
+          type: boolean
+          description: whether the container reference is publicly reachable
+        error:
+          type: string
+          description: error message if the container is not reachable
     FirewallCustomization:
       type: object
       description: Firewalld configuration

@@ -799,6 +799,18 @@ type Container struct {
 	TlsVerify *bool `json:"tls_verify,omitempty"`
 }
 
+// ContainerValidationResponse defines model for ContainerValidationResponse.
+type ContainerValidationResponse struct {
+	// Error error message if the container is not reachable
+	Error *string `json:"error,omitempty"`
+
+	// Reachable whether the container reference is publicly reachable
+	Reachable bool `json:"reachable"`
+
+	// Source the container reference that was validated
+	Source string `json:"source"`
+}
+
 // CreateBlueprintRequest defines model for CreateBlueprintRequest.
 type CreateBlueprintRequest struct {
 	// Bootc Bootc/Image Mode compose parameters. When present, the compose builds from the
@@ -1545,6 +1557,12 @@ type GetComposesParams struct {
 
 	// IgnoreImageTypes Filter the composes on image type. The filter is optional and can be specified multiple times.
 	IgnoreImageTypes *[]ImageTypes `form:"ignoreImageTypes,omitempty" json:"ignoreImageTypes,omitempty"`
+}
+
+// ValidateContainerParams defines parameters for ValidateContainer.
+type ValidateContainerParams struct {
+	// Source container image reference to validate (e.g. quay.io/org/image:latest)
+	Source string `form:"source" json:"source"`
 }
 
 // GetDistributionsParams defines parameters for GetDistributions.
@@ -2304,6 +2322,9 @@ type ServerInterface interface {
 	// get metadata of an image compose
 	// (GET /composes/{composeId}/metadata)
 	GetComposeMetadata(ctx echo.Context, composeId openapi_types.UUID) error
+	// validate whether a container reference is publicly reachable
+	// (GET /containers/validate)
+	ValidateContainer(ctx echo.Context, params ValidateContainerParams) error
 	// get the distributions available to this user
 	// (GET /distributions)
 	GetDistributions(ctx echo.Context, params GetDistributionsParams) error
@@ -2629,6 +2650,24 @@ func (w *ServerInterfaceWrapper) GetComposeMetadata(ctx echo.Context) error {
 	return err
 }
 
+// ValidateContainer converts echo context to params.
+func (w *ServerInterfaceWrapper) ValidateContainer(ctx echo.Context) error {
+	var err error
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ValidateContainerParams
+	// ------------- Required query parameter "source" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, true, "source", ctx.QueryParams(), &params.Source, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter source: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ValidateContainer(ctx, params)
+	return err
+}
+
 // GetDistributions converts echo context to params.
 func (w *ServerInterfaceWrapper) GetDistributions(ctx echo.Context) error {
 	var err error
@@ -2914,6 +2953,7 @@ func RegisterHandlersWithOptions(router EchoRouter, si ServerInterface, options 
 	router.DELETE(options.BaseURL+"/composes/:composeId", wrapper.DeleteCompose, options.OperationMiddlewares["deleteCompose"]...)
 	router.GET(options.BaseURL+"/composes/:composeId", wrapper.GetComposeStatus, options.OperationMiddlewares["getComposeStatus"]...)
 	router.GET(options.BaseURL+"/composes/:composeId/metadata", wrapper.GetComposeMetadata, options.OperationMiddlewares["getComposeMetadata"]...)
+	router.GET(options.BaseURL+"/containers/validate", wrapper.ValidateContainer, options.OperationMiddlewares["validateContainer"]...)
 	router.GET(options.BaseURL+"/distributions", wrapper.GetDistributions, options.OperationMiddlewares["getDistributions"]...)
 	router.GET(options.BaseURL+"/distributions/:distro", wrapper.GetDistribution, options.OperationMiddlewares["getDistribution"]...)
 	router.POST(options.BaseURL+"/experimental/blueprints/:id/fixup", wrapper.FixupBlueprint, options.OperationMiddlewares["fixupBlueprint"]...)
