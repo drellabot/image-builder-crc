@@ -33,44 +33,35 @@ var (
 type BlueprintBody struct {
 	Customizations        Customizations                                  `json:"customizations"`
 	Distribution          *Distributions                                  `json:"distribution,omitempty"`
-	ExtendedReleaseStream *[]CreateBlueprintRequestExtendedReleaseStream  `json:"extended_release_stream,omitempty"`
+	ExtendedReleaseStream *CreateBlueprintRequestExtendedReleaseStream `json:"extended_release_stream,omitempty"`
 	ImageRequests         []ImageRequest                                  `json:"image_requests"`
 	Bootc                 *BootcBody                                      `json:"bootc,omitempty"`
 }
 
 type BlueprintBodyOption func(*BlueprintBody)
 
-func toBlueprintResponseStreams(streams *[]CreateBlueprintRequestExtendedReleaseStream) *[]BlueprintResponseExtendedReleaseStream {
-	if streams == nil {
+func toBlueprintResponseStream(s *CreateBlueprintRequestExtendedReleaseStream) *BlueprintResponseExtendedReleaseStream {
+	if s == nil {
 		return nil
 	}
-	result := make([]BlueprintResponseExtendedReleaseStream, len(*streams))
-	for i, s := range *streams {
-		result[i] = BlueprintResponseExtendedReleaseStream(s)
-	}
-	return &result
+	v := BlueprintResponseExtendedReleaseStream(*s)
+	return &v
 }
 
-func toComposeRequestStreams(streams *[]CreateBlueprintRequestExtendedReleaseStream) *[]ComposeRequestExtendedReleaseStream {
-	if streams == nil {
+func toComposeRequestStream(s *CreateBlueprintRequestExtendedReleaseStream) *ComposeRequestExtendedReleaseStream {
+	if s == nil {
 		return nil
 	}
-	result := make([]ComposeRequestExtendedReleaseStream, len(*streams))
-	for i, s := range *streams {
-		result[i] = ComposeRequestExtendedReleaseStream(s)
-	}
-	return &result
+	v := ComposeRequestExtendedReleaseStream(*s)
+	return &v
 }
 
-func toBlueprintExportResponseStreams(streams *[]CreateBlueprintRequestExtendedReleaseStream) *[]BlueprintExportResponseExtendedReleaseStream {
-	if streams == nil {
+func toBlueprintExportResponseStream(s *CreateBlueprintRequestExtendedReleaseStream) *BlueprintExportResponseExtendedReleaseStream {
+	if s == nil {
 		return nil
 	}
-	result := make([]BlueprintExportResponseExtendedReleaseStream, len(*streams))
-	for i, s := range *streams {
-		result[i] = BlueprintExportResponseExtendedReleaseStream(s)
-	}
-	return &result
+	v := BlueprintExportResponseExtendedReleaseStream(*s)
+	return &v
 }
 
 // toHTTPErrorList converts a joined error (containing blueprintRuleError types) to HTTPErrorList
@@ -474,7 +465,7 @@ func (h *Handlers) GetBlueprint(ctx echo.Context, id openapi_types.UUID, params 
 		Description:           blueprintEntry.Description,
 		ImageRequests:         blueprint.ImageRequests,
 		Distribution:          blueprint.Distribution,
-		ExtendedReleaseStream: toBlueprintResponseStreams(blueprint.ExtendedReleaseStream),
+		ExtendedReleaseStream: toBlueprintResponseStream(blueprint.ExtendedReleaseStream),
 		Bootc:                 blueprint.Bootc,
 		Customizations:        blueprint.Customizations,
 		Lint: BlueprintLint{
@@ -543,7 +534,7 @@ func (h *Handlers) ExportBlueprint(ctx echo.Context, id openapi_types.UUID) erro
 		Name:                  blueprintEntry.Name,
 		Description:           blueprintEntry.Description,
 		Distribution:          blueprint.Distribution,
-		ExtendedReleaseStream: toBlueprintExportResponseStreams(blueprint.ExtendedReleaseStream),
+		ExtendedReleaseStream: toBlueprintExportResponseStream(blueprint.ExtendedReleaseStream),
 		Bootc:                 blueprint.Bootc,
 		Customizations:        blueprint.Customizations,
 		Metadata: BlueprintMetadata{
@@ -770,7 +761,7 @@ func (h *Handlers) ComposeBlueprint(ctx echo.Context, id openapi_types.UUID) err
 		composeRequest := ComposeRequest{
 			Customizations:        &blueprint.Customizations,
 			Distribution:          blueprint.Distribution,
-			ExtendedReleaseStream: toComposeRequestStreams(blueprint.ExtendedReleaseStream),
+			ExtendedReleaseStream: toComposeRequestStream(blueprint.ExtendedReleaseStream),
 			ImageRequests:         []ImageRequest{imageRequest},
 			ImageName:             &blueprintEntry.Name,
 			ImageDescription:      &blueprintEntry.Description,

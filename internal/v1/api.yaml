@@ -1068,15 +1068,13 @@ components:
         distribution:
           $ref: '#/components/schemas/Distributions'
         extended_release_stream:
-          type: array
-          items:
-            type: string
-            enum:
-              - eus
-              - e4s
-              - eeus
+          type: string
+          enum:
+            - eus
+            - e4s
+            - eeus
           description: |
-            Extended release stream(s) to use for the compose. When set, the distribution
+            Extended release stream to use for the compose. When set, the distribution
             must be a specific minor version (e.g. rhel-94). Valid values are "eus"
             (Extended Update Support), "e4s" (Update Services for SAP Solutions),
             and "eeus" (Enhanced Extended Update Support).
@@ -1122,15 +1120,13 @@ components:
         distribution:
           $ref: '#/components/schemas/Distributions'
         extended_release_stream:
-          type: array
-          items:
-            type: string
-            enum:
-              - eus
-              - e4s
-              - eeus
+          type: string
+          enum:
+            - eus
+            - e4s
+            - eeus
           description: |
-            Extended release stream(s) for the blueprint. When set, the distribution
+            Extended release stream for the blueprint. When set, the distribution
             must be a specific minor version (e.g. rhel-94). Valid values are "eus"
             (Extended Update Support), "e4s" (Update Services for SAP Solutions),
             and "eeus" (Enhanced Extended Update Support).
@@ -1209,13 +1205,11 @@ components:
         distribution:
           $ref: '#/components/schemas/Distributions'
         extended_release_stream:
-          type: array
-          items:
-            type: string
-            enum:
-              - eus
-              - e4s
-              - eeus
+          type: string
+          enum:
+            - eus
+            - e4s
+            - eeus
         bootc:
           $ref: '#/components/schemas/BootcBody'
         image_requests:
@@ -1242,13 +1236,11 @@ components:
         distribution:
           $ref: '#/components/schemas/Distributions'
         extended_release_stream:
-          type: array
-          items:
-            type: string
-            enum:
-              - eus
-              - e4s
-              - eeus
+          type: string
+          enum:
+            - eus
+            - e4s
+            - eeus
         bootc:
           $ref: '#/components/schemas/BootcBody'
         customizations:

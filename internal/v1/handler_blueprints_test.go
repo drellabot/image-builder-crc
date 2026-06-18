@@ -28,7 +28,7 @@ type BlueprintExportResponseUnmarshal struct {
 	Customizations        v1.Customizations                                           `json:"customizations"`
 	Description           string                                                      `json:"description"`
 	Distribution          *v1.Distributions                                           `json:"distribution,omitempty"`
-	ExtendedReleaseStream *[]v1.BlueprintExportResponseExtendedReleaseStream           `json:"extended_release_stream,omitempty"`
+	ExtendedReleaseStream *v1.BlueprintExportResponseExtendedReleaseStream `json:"extended_release_stream,omitempty"`
 	Metadata              v1.BlueprintMetadata                                        `json:"metadata"`
 	Name                  string                                                      `json:"name"`
 	SnapshotDate          *string                                                     `json:"snapshot_date,omitempty"`
@@ -143,7 +143,7 @@ func TestHandlers_CreateBlueprintWithExtendedReleaseStream(t *testing.T) {
 		"name":         "Blueprint-EUS",
 		"description":  "blueprint with EUS",
 		"distribution": "rhel-94",
-		"extended_release_stream": []string{"eus"},
+		"extended_release_stream": "eus",
 		"customizations": map[string]any{
 			"packages": []string{"nginx"},
 		},
@@ -168,8 +168,7 @@ func TestHandlers_CreateBlueprintWithExtendedReleaseStream(t *testing.T) {
 	blueprint, err := v1.BlueprintFromEntry(be)
 	require.NoError(t, err)
 	require.NotNil(t, blueprint.ExtendedReleaseStream)
-	require.Len(t, *blueprint.ExtendedReleaseStream, 1)
-	require.Equal(t, v1.CreateBlueprintRequestExtendedReleaseStreamEus, (*blueprint.ExtendedReleaseStream)[0])
+	require.Equal(t, v1.CreateBlueprintRequestExtendedReleaseStreamEus, *blueprint.ExtendedReleaseStream)
 
 	// Verify it comes back in the GET response
 	getStatusCode, getBody := tutils.GetResponseBody(t, srvURL+fmt.Sprintf("/api/image-builder/v1/blueprints/%s", result.Id.String()), &tutils.AuthString0)
@@ -179,8 +178,7 @@ func TestHandlers_CreateBlueprintWithExtendedReleaseStream(t *testing.T) {
 	err = json.Unmarshal([]byte(getBody), &getResult)
 	require.NoError(t, err)
 	require.NotNil(t, getResult.ExtendedReleaseStream)
-	require.Len(t, *getResult.ExtendedReleaseStream, 1)
-	require.Equal(t, v1.BlueprintResponseExtendedReleaseStreamEus, (*getResult.ExtendedReleaseStream)[0])
+	require.Equal(t, v1.BlueprintResponseExtendedReleaseStreamEus, *getResult.ExtendedReleaseStream)
 }
 
 func TestHandlers_CreateBlueprintWithoutExtendedReleaseStream(t *testing.T) {

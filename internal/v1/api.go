@@ -689,10 +689,10 @@ type BlueprintExportResponse struct {
 	// restricted distributions.
 	//
 	// Restricted distributions include the RHEL nightlies and the Fedora distributions.
-	Distribution          *Distributions                                  `json:"distribution,omitempty"`
-	ExtendedReleaseStream *[]BlueprintExportResponseExtendedReleaseStream `json:"extended_release_stream,omitempty"`
-	Metadata              BlueprintMetadata                               `json:"metadata"`
-	Name                  string                                          `json:"name"`
+	Distribution          *Distributions                                `json:"distribution,omitempty"`
+	ExtendedReleaseStream *BlueprintExportResponseExtendedReleaseStream `json:"extended_release_stream,omitempty"`
+	Metadata              BlueprintMetadata                             `json:"metadata"`
+	Name                  string                                        `json:"name"`
 
 	// SnapshotDate Importing the snapshot date will not yet be supported. It is exported for informative reasons.
 	// The format is RFC3339 e.g. "2025-11-26T00:00:00.000Z".
@@ -743,9 +743,9 @@ type BlueprintResponse struct {
 	// restricted distributions.
 	//
 	// Restricted distributions include the RHEL nightlies and the Fedora distributions.
-	Distribution          *Distributions                            `json:"distribution,omitempty"`
-	ExtendedReleaseStream *[]BlueprintResponseExtendedReleaseStream `json:"extended_release_stream,omitempty"`
-	Id                    openapi_types.UUID                        `json:"id"`
+	Distribution          *Distributions                          `json:"distribution,omitempty"`
+	ExtendedReleaseStream *BlueprintResponseExtendedReleaseStream `json:"extended_release_stream,omitempty"`
+	Id                    openapi_types.UUID                      `json:"id"`
 
 	// ImageRequests Array of image requests. Having more image requests in a single blueprint is currently not supported.
 	ImageRequests []ImageRequest `json:"image_requests"`
@@ -837,19 +837,22 @@ type ComposeRequest struct {
 	// Restricted distributions include the RHEL nightlies and the Fedora distributions.
 	Distribution *Distributions `json:"distribution,omitempty"`
 
-	// ExtendedReleaseStream Extended release stream(s) to use for the compose. When set, the distribution
+	// ExtendedReleaseStream Extended release stream to use for the compose. When set, the distribution
 	// must be a specific minor version (e.g. rhel-94). Valid values are "eus"
 	// (Extended Update Support), "e4s" (Update Services for SAP Solutions),
 	// and "eeus" (Enhanced Extended Update Support).
-	ExtendedReleaseStream *[]ComposeRequestExtendedReleaseStream `json:"extended_release_stream,omitempty"`
-	ImageDescription      *string                                `json:"image_description,omitempty"`
-	ImageName             *string                                `json:"image_name,omitempty"`
+	ExtendedReleaseStream *ComposeRequestExtendedReleaseStream `json:"extended_release_stream,omitempty"`
+	ImageDescription      *string                              `json:"image_description,omitempty"`
+	ImageName             *string                              `json:"image_name,omitempty"`
 
 	// ImageRequests Array of exactly one image request. Having more image requests in one compose is currently not supported.
 	ImageRequests []ImageRequest `json:"image_requests"`
 }
 
-// ComposeRequestExtendedReleaseStream defines model for ComposeRequest.ExtendedReleaseStream.
+// ComposeRequestExtendedReleaseStream Extended release stream to use for the compose. When set, the distribution
+// must be a specific minor version (e.g. rhel-94). Valid values are "eus"
+// (Extended Update Support), "e4s" (Update Services for SAP Solutions),
+// and "eeus" (Enhanced Extended Update Support).
 type ComposeRequestExtendedReleaseStream string
 
 // ComposeResponse defines model for ComposeResponse.
@@ -926,11 +929,11 @@ type CreateBlueprintRequest struct {
 	// Restricted distributions include the RHEL nightlies and the Fedora distributions.
 	Distribution *Distributions `json:"distribution,omitempty"`
 
-	// ExtendedReleaseStream Extended release stream(s) for the blueprint. When set, the distribution
+	// ExtendedReleaseStream Extended release stream for the blueprint. When set, the distribution
 	// must be a specific minor version (e.g. rhel-94). Valid values are "eus"
 	// (Extended Update Support), "e4s" (Update Services for SAP Solutions),
 	// and "eeus" (Enhanced Extended Update Support).
-	ExtendedReleaseStream *[]CreateBlueprintRequestExtendedReleaseStream `json:"extended_release_stream,omitempty"`
+	ExtendedReleaseStream *CreateBlueprintRequestExtendedReleaseStream `json:"extended_release_stream,omitempty"`
 
 	// ImageRequests Array of image requests. Having more image requests in a single blueprint is currently not supported.
 	ImageRequests []ImageRequest     `json:"image_requests"`
@@ -938,7 +941,10 @@ type CreateBlueprintRequest struct {
 	Name          string             `json:"name"`
 }
 
-// CreateBlueprintRequestExtendedReleaseStream defines model for CreateBlueprintRequest.ExtendedReleaseStream.
+// CreateBlueprintRequestExtendedReleaseStream Extended release stream for the blueprint. When set, the distribution
+// must be a specific minor version (e.g. rhel-94). Valid values are "eus"
+// (Extended Update Support), "e4s" (Update Services for SAP Solutions),
+// and "eeus" (Enhanced Extended Update Support).
 type CreateBlueprintRequestExtendedReleaseStream string
 
 // CreateBlueprintResponse defines model for CreateBlueprintResponse.
