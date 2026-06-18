@@ -32,6 +32,48 @@ func (e AzureUploadRequestOptionsHyperVGeneration) Valid() bool {
 	}
 }
 
+// Defines values for BlueprintExportResponseExtendedReleaseStream.
+const (
+	BlueprintExportResponseExtendedReleaseStreamE4s  BlueprintExportResponseExtendedReleaseStream = "e4s"
+	BlueprintExportResponseExtendedReleaseStreamEeus BlueprintExportResponseExtendedReleaseStream = "eeus"
+	BlueprintExportResponseExtendedReleaseStreamEus  BlueprintExportResponseExtendedReleaseStream = "eus"
+)
+
+// Valid indicates whether the value is a known member of the BlueprintExportResponseExtendedReleaseStream enum.
+func (e BlueprintExportResponseExtendedReleaseStream) Valid() bool {
+	switch e {
+	case BlueprintExportResponseExtendedReleaseStreamE4s:
+		return true
+	case BlueprintExportResponseExtendedReleaseStreamEeus:
+		return true
+	case BlueprintExportResponseExtendedReleaseStreamEus:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BlueprintResponseExtendedReleaseStream.
+const (
+	BlueprintResponseExtendedReleaseStreamE4s  BlueprintResponseExtendedReleaseStream = "e4s"
+	BlueprintResponseExtendedReleaseStreamEeus BlueprintResponseExtendedReleaseStream = "eeus"
+	BlueprintResponseExtendedReleaseStreamEus  BlueprintResponseExtendedReleaseStream = "eus"
+)
+
+// Valid indicates whether the value is a known member of the BlueprintResponseExtendedReleaseStream enum.
+func (e BlueprintResponseExtendedReleaseStream) Valid() bool {
+	switch e {
+	case BlueprintResponseExtendedReleaseStreamE4s:
+		return true
+	case BlueprintResponseExtendedReleaseStreamEeus:
+		return true
+	case BlueprintResponseExtendedReleaseStreamEus:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ClientId.
 const (
 	Api ClientId = "api"
@@ -47,6 +89,48 @@ func (e ClientId) Valid() bool {
 	case Mcp:
 		return true
 	case Ui:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ComposeRequestExtendedReleaseStream.
+const (
+	ComposeRequestExtendedReleaseStreamE4s  ComposeRequestExtendedReleaseStream = "e4s"
+	ComposeRequestExtendedReleaseStreamEeus ComposeRequestExtendedReleaseStream = "eeus"
+	ComposeRequestExtendedReleaseStreamEus  ComposeRequestExtendedReleaseStream = "eus"
+)
+
+// Valid indicates whether the value is a known member of the ComposeRequestExtendedReleaseStream enum.
+func (e ComposeRequestExtendedReleaseStream) Valid() bool {
+	switch e {
+	case ComposeRequestExtendedReleaseStreamE4s:
+		return true
+	case ComposeRequestExtendedReleaseStreamEeus:
+		return true
+	case ComposeRequestExtendedReleaseStreamEus:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateBlueprintRequestExtendedReleaseStream.
+const (
+	CreateBlueprintRequestExtendedReleaseStreamE4s  CreateBlueprintRequestExtendedReleaseStream = "e4s"
+	CreateBlueprintRequestExtendedReleaseStreamEeus CreateBlueprintRequestExtendedReleaseStream = "eeus"
+	CreateBlueprintRequestExtendedReleaseStreamEus  CreateBlueprintRequestExtendedReleaseStream = "eus"
+)
+
+// Valid indicates whether the value is a known member of the CreateBlueprintRequestExtendedReleaseStream enum.
+func (e CreateBlueprintRequestExtendedReleaseStream) Valid() bool {
+	switch e {
+	case CreateBlueprintRequestExtendedReleaseStreamE4s:
+		return true
+	case CreateBlueprintRequestExtendedReleaseStreamEeus:
+		return true
+	case CreateBlueprintRequestExtendedReleaseStreamEus:
 		return true
 	default:
 		return false
@@ -605,14 +689,18 @@ type BlueprintExportResponse struct {
 	// restricted distributions.
 	//
 	// Restricted distributions include the RHEL nightlies and the Fedora distributions.
-	Distribution *Distributions    `json:"distribution,omitempty"`
-	Metadata     BlueprintMetadata `json:"metadata"`
-	Name         string            `json:"name"`
+	Distribution          *Distributions                                  `json:"distribution,omitempty"`
+	ExtendedReleaseStream *[]BlueprintExportResponseExtendedReleaseStream `json:"extended_release_stream,omitempty"`
+	Metadata              BlueprintMetadata                               `json:"metadata"`
+	Name                  string                                          `json:"name"`
 
 	// SnapshotDate Importing the snapshot date will not yet be supported. It is exported for informative reasons.
 	// The format is RFC3339 e.g. "2025-11-26T00:00:00.000Z".
 	SnapshotDate *string `json:"snapshot_date,omitempty"`
 }
+
+// BlueprintExportResponseExtendedReleaseStream defines model for BlueprintExportResponse.ExtendedReleaseStream.
+type BlueprintExportResponseExtendedReleaseStream string
 
 // BlueprintItem defines model for BlueprintItem.
 type BlueprintItem struct {
@@ -655,8 +743,9 @@ type BlueprintResponse struct {
 	// restricted distributions.
 	//
 	// Restricted distributions include the RHEL nightlies and the Fedora distributions.
-	Distribution *Distributions     `json:"distribution,omitempty"`
-	Id           openapi_types.UUID `json:"id"`
+	Distribution          *Distributions                            `json:"distribution,omitempty"`
+	ExtendedReleaseStream *[]BlueprintResponseExtendedReleaseStream `json:"extended_release_stream,omitempty"`
+	Id                    openapi_types.UUID                        `json:"id"`
 
 	// ImageRequests Array of image requests. Having more image requests in a single blueprint is currently not supported.
 	ImageRequests []ImageRequest `json:"image_requests"`
@@ -666,6 +755,9 @@ type BlueprintResponse struct {
 	Lint BlueprintLint `json:"lint"`
 	Name string        `json:"name"`
 }
+
+// BlueprintResponseExtendedReleaseStream defines model for BlueprintResponse.ExtendedReleaseStream.
+type BlueprintResponseExtendedReleaseStream string
 
 // BlueprintsResponse defines model for BlueprintsResponse.
 type BlueprintsResponse struct {
@@ -743,13 +835,22 @@ type ComposeRequest struct {
 	// restricted distributions.
 	//
 	// Restricted distributions include the RHEL nightlies and the Fedora distributions.
-	Distribution     *Distributions `json:"distribution,omitempty"`
-	ImageDescription *string        `json:"image_description,omitempty"`
-	ImageName        *string        `json:"image_name,omitempty"`
+	Distribution *Distributions `json:"distribution,omitempty"`
+
+	// ExtendedReleaseStream Extended release stream(s) to use for the compose. When set, the distribution
+	// must be a specific minor version (e.g. rhel-94). Valid values are "eus"
+	// (Extended Update Support), "e4s" (Update Services for SAP Solutions),
+	// and "eeus" (Enhanced Extended Update Support).
+	ExtendedReleaseStream *[]ComposeRequestExtendedReleaseStream `json:"extended_release_stream,omitempty"`
+	ImageDescription      *string                                `json:"image_description,omitempty"`
+	ImageName             *string                                `json:"image_name,omitempty"`
 
 	// ImageRequests Array of exactly one image request. Having more image requests in one compose is currently not supported.
 	ImageRequests []ImageRequest `json:"image_requests"`
 }
+
+// ComposeRequestExtendedReleaseStream defines model for ComposeRequest.ExtendedReleaseStream.
+type ComposeRequestExtendedReleaseStream string
 
 // ComposeResponse defines model for ComposeResponse.
 type ComposeResponse struct {
@@ -825,11 +926,20 @@ type CreateBlueprintRequest struct {
 	// Restricted distributions include the RHEL nightlies and the Fedora distributions.
 	Distribution *Distributions `json:"distribution,omitempty"`
 
+	// ExtendedReleaseStream Extended release stream(s) for the blueprint. When set, the distribution
+	// must be a specific minor version (e.g. rhel-94). Valid values are "eus"
+	// (Extended Update Support), "e4s" (Update Services for SAP Solutions),
+	// and "eeus" (Enhanced Extended Update Support).
+	ExtendedReleaseStream *[]CreateBlueprintRequestExtendedReleaseStream `json:"extended_release_stream,omitempty"`
+
 	// ImageRequests Array of image requests. Having more image requests in a single blueprint is currently not supported.
 	ImageRequests []ImageRequest     `json:"image_requests"`
 	Metadata      *BlueprintMetadata `json:"metadata,omitempty"`
 	Name          string             `json:"name"`
 }
+
+// CreateBlueprintRequestExtendedReleaseStream defines model for CreateBlueprintRequest.ExtendedReleaseStream.
+type CreateBlueprintRequestExtendedReleaseStream string
 
 // CreateBlueprintResponse defines model for CreateBlueprintResponse.
 type CreateBlueprintResponse struct {

@@ -31,13 +31,47 @@ var (
 )
 
 type BlueprintBody struct {
-	Customizations Customizations `json:"customizations"`
-	Distribution   *Distributions `json:"distribution,omitempty"`
-	ImageRequests  []ImageRequest `json:"image_requests"`
-	Bootc          *BootcBody     `json:"bootc,omitempty"`
+	Customizations        Customizations                                  `json:"customizations"`
+	Distribution          *Distributions                                  `json:"distribution,omitempty"`
+	ExtendedReleaseStream *[]CreateBlueprintRequestExtendedReleaseStream  `json:"extended_release_stream,omitempty"`
+	ImageRequests         []ImageRequest                                  `json:"image_requests"`
+	Bootc                 *BootcBody                                      `json:"bootc,omitempty"`
 }
 
 type BlueprintBodyOption func(*BlueprintBody)
+
+func toBlueprintResponseStreams(streams *[]CreateBlueprintRequestExtendedReleaseStream) *[]BlueprintResponseExtendedReleaseStream {
+	if streams == nil {
+		return nil
+	}
+	result := make([]BlueprintResponseExtendedReleaseStream, len(*streams))
+	for i, s := range *streams {
+		result[i] = BlueprintResponseExtendedReleaseStream(s)
+	}
+	return &result
+}
+
+func toComposeRequestStreams(streams *[]CreateBlueprintRequestExtendedReleaseStream) *[]ComposeRequestExtendedReleaseStream {
+	if streams == nil {
+		return nil
+	}
+	result := make([]ComposeRequestExtendedReleaseStream, len(*streams))
+	for i, s := range *streams {
+		result[i] = ComposeRequestExtendedReleaseStream(s)
+	}
+	return &result
+}
+
+func toBlueprintExportResponseStreams(streams *[]CreateBlueprintRequestExtendedReleaseStream) *[]BlueprintExportResponseExtendedReleaseStream {
+	if streams == nil {
+		return nil
+	}
+	result := make([]BlueprintExportResponseExtendedReleaseStream, len(*streams))
+	for i, s := range *streams {
+		result[i] = BlueprintExportResponseExtendedReleaseStream(s)
+	}
+	return &result
+}
 
 // toHTTPErrorList converts a joined error (containing blueprintRuleError types) to HTTPErrorList
 func toHTTPErrorList(err error) HTTPErrorList {
@@ -236,10 +270,11 @@ func (h *Handlers) buildServiceSnapshots(ctx echo.Context, customizations *Custo
 // Util function used to create and update Blueprint from API request (WRITE)
 func BlueprintFromAPI(cbr CreateBlueprintRequest) (BlueprintBody, error) {
 	bb := BlueprintBody{
-		Customizations: cbr.Customizations,
-		Distribution:   cbr.Distribution,
-		ImageRequests:  cbr.ImageRequests,
-		Bootc:          cbr.Bootc,
+		Customizations:        cbr.Customizations,
+		Distribution:          cbr.Distribution,
+		ExtendedReleaseStream: cbr.ExtendedReleaseStream,
+		ImageRequests:         cbr.ImageRequests,
+		Bootc:                 cbr.Bootc,
 	}
 	err := bb.CryptPasswords()
 	if err != nil {
@@ -434,13 +469,14 @@ func (h *Handlers) GetBlueprint(ctx echo.Context, id openapi_types.UUID, params 
 	}
 
 	blueprintResponse := BlueprintResponse{
-		Id:             id,
-		Name:           blueprintEntry.Name,
-		Description:    blueprintEntry.Description,
-		ImageRequests:  blueprint.ImageRequests,
-		Distribution:   blueprint.Distribution,
-		Bootc:          blueprint.Bootc,
-		Customizations: blueprint.Customizations,
+		Id:                    id,
+		Name:                  blueprintEntry.Name,
+		Description:           blueprintEntry.Description,
+		ImageRequests:         blueprint.ImageRequests,
+		Distribution:          blueprint.Distribution,
+		ExtendedReleaseStream: toBlueprintResponseStreams(blueprint.ExtendedReleaseStream),
+		Bootc:                 blueprint.Bootc,
+		Customizations:        blueprint.Customizations,
 		Lint: BlueprintLint{
 			Errors:   lintErrors,
 			Warnings: lintWarnings,
@@ -504,11 +540,12 @@ func (h *Handlers) ExportBlueprint(ctx echo.Context, id openapi_types.UUID) erro
 
 	blueprint.Customizations.Subscription = nil
 	blueprintExportResponse := BlueprintExportResponse{
-		Name:           blueprintEntry.Name,
-		Description:    blueprintEntry.Description,
-		Distribution:   blueprint.Distribution,
-		Bootc:          blueprint.Bootc,
-		Customizations: blueprint.Customizations,
+		Name:                  blueprintEntry.Name,
+		Description:           blueprintEntry.Description,
+		Distribution:          blueprint.Distribution,
+		ExtendedReleaseStream: toBlueprintExportResponseStreams(blueprint.ExtendedReleaseStream),
+		Bootc:                 blueprint.Bootc,
+		Customizations:        blueprint.Customizations,
 		Metadata: BlueprintMetadata{
 			ExportedAt: time.Now().UTC().String(),
 			ParentId:   &id,
@@ -731,13 +768,14 @@ func (h *Handlers) ComposeBlueprint(ctx echo.Context, id openapi_types.UUID) err
 			continue
 		}
 		composeRequest := ComposeRequest{
-			Customizations:   &blueprint.Customizations,
-			Distribution:     blueprint.Distribution,
-			ImageRequests:    []ImageRequest{imageRequest},
-			ImageName:        &blueprintEntry.Name,
-			ImageDescription: &blueprintEntry.Description,
-			ClientId:         &clientId,
-			Bootc:            blueprint.Bootc,
+			Customizations:        &blueprint.Customizations,
+			Distribution:          blueprint.Distribution,
+			ExtendedReleaseStream: toComposeRequestStreams(blueprint.ExtendedReleaseStream),
+			ImageRequests:         []ImageRequest{imageRequest},
+			ImageName:             &blueprintEntry.Name,
+			ImageDescription:      &blueprintEntry.Description,
+			ClientId:              &clientId,
+			Bootc:                 blueprint.Bootc,
 		}
 
 		// handleCommonCompose requires either bootc or distribution, but not both. See

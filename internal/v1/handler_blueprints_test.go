@@ -24,13 +24,14 @@ import (
 )
 
 type BlueprintExportResponseUnmarshal struct {
-	ContentSources []content_sources.ApiRepositoryExportResponse `json:"content_sources,omitempty"`
-	Customizations v1.Customizations                             `json:"customizations"`
-	Description    string                                        `json:"description"`
-	Distribution   *v1.Distributions                             `json:"distribution,omitempty"`
-	Metadata       v1.BlueprintMetadata                          `json:"metadata"`
-	Name           string                                        `json:"name"`
-	SnapshotDate   *string                                       `json:"snapshot_date,omitempty"`
+	ContentSources        []content_sources.ApiRepositoryExportResponse               `json:"content_sources,omitempty"`
+	Customizations        v1.Customizations                                           `json:"customizations"`
+	Description           string                                                      `json:"description"`
+	Distribution          *v1.Distributions                                           `json:"distribution,omitempty"`
+	ExtendedReleaseStream *[]v1.BlueprintExportResponseExtendedReleaseStream           `json:"extended_release_stream,omitempty"`
+	Metadata              v1.BlueprintMetadata                                        `json:"metadata"`
+	Name                  string                                                      `json:"name"`
+	SnapshotDate          *string                                                     `json:"snapshot_date,omitempty"`
 }
 
 func makeTestServer(t *testing.T, apiSrv *string) (dbase db.DB, srvURL string, shutdown func(t *testing.T)) {
@@ -127,6 +128,107 @@ func TestHandlers_CreateBlueprint(t *testing.T) {
 	blueprintResp, err := v1.BlueprintFromEntry(be)
 	require.NoError(t, err)
 	require.Equal(t, *blueprintResp.ImageRequests[0].ContentTemplate, mocks.TemplateID)
+}
+
+func TestHandlers_CreateBlueprintWithExtendedReleaseStream(t *testing.T) {
+	if runtime.GOOS == "darwin" {
+		t.Skip("crypt() not supported on darwin")
+	}
+
+	ctx := t.Context()
+	dbase, srvURL, shutdownFn := makeTestServer(t, nil)
+	defer shutdownFn(t)
+
+	body := map[string]any{
+		"name":         "Blueprint-EUS",
+		"description":  "blueprint with EUS",
+		"distribution": "rhel-94",
+		"extended_release_stream": []string{"eus"},
+		"customizations": map[string]any{
+			"packages": []string{"nginx"},
+		},
+		"image_requests": []map[string]any{
+			{
+				"architecture":   "x86_64",
+				"image_type":     "aws",
+				"upload_request": map[string]any{"type": "aws", "options": map[string]any{"share_with_accounts": []string{"test-account"}}},
+			},
+		},
+	}
+	statusCode, respBody := tutils.PostResponseBody(t, srvURL+"/api/image-builder/v1/blueprints", body)
+	require.Equal(t, http.StatusCreated, statusCode)
+
+	var result v1.CreateBlueprintResponse
+	err := json.Unmarshal([]byte(respBody), &result)
+	require.NoError(t, err)
+
+	be, err := dbase.GetBlueprint(ctx, result.Id, "000000", nil)
+	require.NoError(t, err)
+
+	blueprint, err := v1.BlueprintFromEntry(be)
+	require.NoError(t, err)
+	require.NotNil(t, blueprint.ExtendedReleaseStream)
+	require.Len(t, *blueprint.ExtendedReleaseStream, 1)
+	require.Equal(t, v1.CreateBlueprintRequestExtendedReleaseStreamEus, (*blueprint.ExtendedReleaseStream)[0])
+
+	// Verify it comes back in the GET response
+	getStatusCode, getBody := tutils.GetResponseBody(t, srvURL+fmt.Sprintf("/api/image-builder/v1/blueprints/%s", result.Id.String()), &tutils.AuthString0)
+	require.Equal(t, http.StatusOK, getStatusCode)
+
+	var getResult v1.BlueprintResponse
+	err = json.Unmarshal([]byte(getBody), &getResult)
+	require.NoError(t, err)
+	require.NotNil(t, getResult.ExtendedReleaseStream)
+	require.Len(t, *getResult.ExtendedReleaseStream, 1)
+	require.Equal(t, v1.BlueprintResponseExtendedReleaseStreamEus, (*getResult.ExtendedReleaseStream)[0])
+}
+
+func TestHandlers_CreateBlueprintWithoutExtendedReleaseStream(t *testing.T) {
+	if runtime.GOOS == "darwin" {
+		t.Skip("crypt() not supported on darwin")
+	}
+
+	ctx := t.Context()
+	dbase, srvURL, shutdownFn := makeTestServer(t, nil)
+	defer shutdownFn(t)
+
+	body := map[string]any{
+		"name":         "Blueprint-NoStream",
+		"description":  "blueprint without EUS",
+		"distribution": "rhel-9",
+		"customizations": map[string]any{
+			"packages": []string{"nginx"},
+		},
+		"image_requests": []map[string]any{
+			{
+				"architecture":   "x86_64",
+				"image_type":     "aws",
+				"upload_request": map[string]any{"type": "aws", "options": map[string]any{"share_with_accounts": []string{"test-account"}}},
+			},
+		},
+	}
+	statusCode, respBody := tutils.PostResponseBody(t, srvURL+"/api/image-builder/v1/blueprints", body)
+	require.Equal(t, http.StatusCreated, statusCode)
+
+	var result v1.CreateBlueprintResponse
+	err := json.Unmarshal([]byte(respBody), &result)
+	require.NoError(t, err)
+
+	be, err := dbase.GetBlueprint(ctx, result.Id, "000000", nil)
+	require.NoError(t, err)
+
+	blueprint, err := v1.BlueprintFromEntry(be)
+	require.NoError(t, err)
+	require.Nil(t, blueprint.ExtendedReleaseStream)
+
+	// Verify the GET response omits the field
+	getStatusCode, getBody := tutils.GetResponseBody(t, srvURL+fmt.Sprintf("/api/image-builder/v1/blueprints/%s", result.Id.String()), &tutils.AuthString0)
+	require.Equal(t, http.StatusOK, getStatusCode)
+
+	var getResult v1.BlueprintResponse
+	err = json.Unmarshal([]byte(getBody), &getResult)
+	require.NoError(t, err)
+	require.Nil(t, getResult.ExtendedReleaseStream)
 }
 
 func TestUser_MergeForUpdate(t *testing.T) {
